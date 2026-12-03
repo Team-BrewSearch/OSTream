@@ -38,7 +38,6 @@ public static partial class Parsers
         {
             return columns;
         }
-        // Keep only mapped columns; a span can be much larger than the HTML containing it.
         long col = 0;
         foreach (HtmlNode th in headerRow.Children)
         {

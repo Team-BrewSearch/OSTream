@@ -5,14 +5,14 @@ using System.Collections.Generic;
 using System.Threading;
 namespace OSTream.Core.Audio;
 
-public enum EngineEventKind { Playing, Paused, Waiting, Ended, Error }
+public enum EngineEventKind { Playing, Paused, Waiting, Ended, Error, DeviceError }
 public readonly record struct EngineEvent(EngineEventKind Kind, long Session, string? Error = null);
 public sealed class AudioEngine : IDisposable
 {
     private const int AlBuffers = 4;
     private const int StartThreshold = 2;
     private const int ChunkQueue = 8;
-    private const int MaxChunkSamples = 256 * 1024; // 1 MiB of float samples, including pool rounding.
+    private const int MaxChunkSamples = 256 * 1024;
     private const long IdleClose = 30_000;
     private readonly Thread _thread;
     private readonly ConcurrentQueue<Action> _commands = new();
@@ -83,7 +83,7 @@ public sealed class AudioEngine : IDisposable
         {
             return;
         }
-        bool reopened = _source == 0;
+        bool reopened = _source == 0 || _deviceError is not null;
         if (reopened && !OpenDevice())
         {
             return;
@@ -167,7 +167,7 @@ public sealed class AudioEngine : IDisposable
     }
     private bool OpenDevice()
     {
-        if (_source == 0 && !_libraryMissing)
+        if ((_source == 0 || _deviceError is not null) && !_libraryMissing)
         {
             ReleaseDevice();
             InitDevice();
@@ -177,7 +177,7 @@ public sealed class AudioEngine : IDisposable
         {
             return true;
         }
-        Raise(EngineEventKind.Error, _deviceError ?? "No audio output device is available.");
+        Raise(EngineEventKind.DeviceError, _deviceError ?? "No audio output device is available.");
         return false;
     }
     private void InitDevice()
@@ -574,10 +574,7 @@ public sealed class AudioEngine : IDisposable
         public void Dispose()
         {
             _stop.Cancel();
-            if (Stream is HttpRangeStream range)
-            {
-                range.Interrupt();
-            }
+            Stream.Interrupt();
             Stream.Dispose();
             lock (_gate)
             {

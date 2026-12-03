@@ -8,7 +8,6 @@
   <StackPanel c:Entrance.Kind="fade-up">
     <c:SectionHead AlignBottom="True" Grow="True" RowGap="14" Margin="0,0,0,22">
       <StackPanel MinWidth="200">
-        <TextBlock Classes="eyebrow" Text="LIBRARY" Margin="0,0,0,6" />
         <TextBlock Classes="h1" Text="Downloads" />
         <TextBlock Classes="mono" Text="{Binding Path, Converter={x:Static c:Converters.BreakAll}}" FontSize="11" Foreground="{DynamicResource Text3}"
                    Margin="0,6,0,0" TextWrapping="Wrap" />
@@ -20,7 +19,7 @@
       </StackPanel>
     </c:SectionHead>
     <c:StateBlock IsVisible="{Binding IsEmpty}" Icon="Downloads" Title="No downloads yet" c:Entrance.Kind="fade-up"
-                  Text="Open an album and choose “Download all”, or use the download button on any track. Files are saved straight to your download folder.">
+                  Text="Open an album and choose “Download all”, or use the download button on any track.">
       <Button Classes="btn secondary sm" Command="{Binding BrowseCommand}"><c:IconText Kind="Home" IconSize="13" Text="Browse albums" /></Button>
     </c:StateBlock>
     <Grid>

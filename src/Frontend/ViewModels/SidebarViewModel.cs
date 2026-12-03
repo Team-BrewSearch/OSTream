@@ -26,7 +26,7 @@ public sealed partial class SidebarViewModel : ViewModelBase
         ];
         Collection =
         [
-            new("recent", "/recent", "Recently Played", IconKind.Clock, GoCommand) { Tip = "Recently played" },
+            new("recent", "/recent", "Recently played", IconKind.Clock, GoCommand),
             _playlists = new("playlists", "/playlists", "Playlists", IconKind.Book, GoCommand),
         ];
         app.Downloads.Changed += RenderQueue;

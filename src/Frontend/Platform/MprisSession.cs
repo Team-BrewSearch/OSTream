@@ -250,10 +250,10 @@ internal sealed class MprisSession : IMediaSession, IPathMethodHandler
             {
                 case "Next": Ui(() => player.Next()); break;
                 case "Previous": Ui(player.Prev); break;
-                case "Pause": Ui(() => { if (player.Status == PlayStatus.Playing) { player.Toggle(); } }); break;
-                case "Play": Ui(() => { if (player.Status != PlayStatus.Playing) { player.Toggle(); } }); break;
+                case "Pause": Ui(player.Pause); break;
+                case "Play": Ui(player.Play); break;
                 case "PlayPause": Ui(player.Toggle); break;
-                case "Stop": Ui(() => { if (player.Status == PlayStatus.Playing) { player.Toggle(); } player.Seek(0); }); break;
+                case "Stop": Ui(() => { player.Pause(); player.Seek(0); }); break;
                 case "Seek":
                     {
                         long offset = request.GetBodyReader().ReadInt64();

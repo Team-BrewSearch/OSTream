@@ -123,7 +123,6 @@ internal sealed class SetupCheckingPacket(IPacket inner) : IPacket
             case State.Delta: _state = State.ValueBits; break;
             case State.ValueBits: _state = State.Sequence; break;
             case State.Sequence:
-                // Match the pinned decoder's lookup1_values and integer arithmetic.
                 _values = unchecked(_entries * _dimensions);
                 if (_map == 1)
                 {

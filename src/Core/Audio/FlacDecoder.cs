@@ -158,7 +158,6 @@ public sealed class FlacDecoder : IAudioDecoder
             }
             catch (Exception ex) when (ex is InvalidDataException or IndexOutOfRangeException)
             {
-                // Overlapping candidates can repeatedly decode the same samples before failing.
                 if (++invalidFrames >= maxInvalidFrames)
                 {
                     throw new InvalidDataException("Too many invalid FLAC frames.", ex);

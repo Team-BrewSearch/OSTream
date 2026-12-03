@@ -127,7 +127,6 @@ public sealed class ImageLoader : IDisposable
                     sourceWidth = codec.Info.Width;
                     sourceHeight = codec.Info.Height;
                 }
-                // Avalonia's Skia decoder may allocate both a source-sized bitmap and a resized bitmap.
                 if (sourceWidth <= 0 || sourceHeight <= 0 || (long)sourceWidth * sourceHeight > MaxSourcePixels)
                 {
                     return null;

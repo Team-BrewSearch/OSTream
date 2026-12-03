@@ -60,8 +60,6 @@ internal sealed class SafeVorbisReader : IDisposable
     }
     private sealed class HeaderCheckingProvider(IPacketProvider inner) : IPacketProvider, IDisposable
     {
-        // Covers the reference array, per-string overhead, UTF-16 strings, temporary UTF-8
-        // buffers, and the bounded copy used to prevent changes after validation.
         private const ulong MetadataBudget = 1024 * 1024;
         private const ulong StringOverhead = 48;
         private int _headerPackets;
@@ -108,14 +106,12 @@ internal sealed class SafeVorbisReader : IDisposable
                     throw;
                 }
             }
-            return packet!; // NVorbis uses null to signal end of stream.
+            return packet!;
         }
         private static IPacket ValidateComments(IPacket packet)
         {
-            // Check availability by reading the packet: BitsRemaining only covers the current
-            // segment in NVorbis and is not the total length of a continued Ogg packet.
             using MemoryStream copy = new();
-            _ = ReadBits(packet, copy, 56); // signature is checked by NVorbis
+            _ = ReadBits(packet, copy, 56);
             ulong budget = MetadataBudget - StringOverhead;
             ReadString(packet, copy, ref budget);
             ulong count = ReadBits(packet, copy, 32);

@@ -1,33 +1,72 @@
 # OSTream
 
-OSTream is a cross-platform desktop frontend for [KHInsider](https://downloads.khinsider.com/), the largest repository of video game soundtracks on the internet. You can browse the entire catalog, stream music using the application, and download tracks to your disk, all through a single modern application that has a native feel.
+OSTream is a desktop client for [KHInsider](https://downloads.khinsider.com/), a site that hosts video game soundtracks. It browses the catalog, streams tracks, and downloads albums to disk. It runs on Windows and Linux and is built with Avalonia and .NET 10.
 
 ## Features
 
-### Browse & Discover
+### Browse
 
-- Explore curated lists (Latest Additions, Top 40, Most Favorited, and Popular).
-- Fast, full-text search across the entire catalog.
-- Rich album pages complete with cover art, platform tags, and related albums.
+- Album lists from KHInsider: Latest additions, Top 40, Most favorited, and New & popular.
+- Search the KHInsider catalog by name.
+- Album pages with cover art, platform tags, and related albums.
 
-### Audio Streaming
+### Listen
 
-- Stream music directly in the app without opening a web browser.
-- Supports high-quality audio formats including FLAC, MP3, OGG, and WAV.
-- Full playback controls (play, pause, seek, shuffle, and repeat) with instant seeking.
-- Integrates with your computer's system media controls (e.g., keyboard media buttons).
+- Stream FLAC, MP3, OGG Vorbis, and WAV tracks in the app.
+- Play, pause, seek, shuffle, and repeat.
+- A play queue that can insert tracks next or append them.
+- System media controls: MPRIS on Linux and the media overlay on Windows.
 
-### Downloads
+### Download
 
-- Download full albums, individual tracks, or custom playlists.
-- Choose your preferred audio format (automatically grabs the best available if your choice is missing).
-- Automatically downloads cover art and neatly organizes your track filenames.
-- Fast, parallel downloads that automatically skip already-completed files if your connection drops.
-- Desktop notifications alert you when downloads finish or if an error occurs.
+- Download whole albums, single tracks, or playlists.
+- Pick a preferred format. When an album lacks it, OSTream falls back to an available one.
+- Saves the album cover next to the tracks.
+- Downloads three tracks at a time and skips files that are already complete, so a stopped download resumes where it left off.
 
-### Library & Playback
+### Library
 
-- Save your favorites and view your recent listening history.
-- Manage your ongoing play queue (insert next or append).
-- Fast, native app performance on Windows and Linux.
-- Modern interface with animated transitions and full Light/Dark theme support.
+- Favorites, playlists, and the last 100 played tracks.
+- Light, dark, and system themes.
+- Discord Rich Presence shows the current track when Discord is running.
+
+## Keyboard shortcuts
+
+| Key | Action |
+|---|---|
+| Space | Play or pause |
+| Left / Right | Seek 5 seconds |
+| Shift+Left / Shift+Right | Previous or next track |
+| Shift+Up / Shift+Down | Volume |
+| M | Mute |
+| S | Shuffle |
+| R | Cycle repeat mode |
+| Q | Show or hide the side panel |
+| / or Ctrl+K | Search |
+| Alt+Left / Alt+Right | Back or forward |
+
+## Build
+
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download). On Linux, also install OpenAL Soft from your distribution (`libopenal1` on Debian and Ubuntu, `openal` on Arch, `openal-soft` on Fedora). Windows builds bundle it.
+
+Run from source:
+
+```bash
+cd src
+dotnet run --project Frontend/OSTream.Frontend.csproj
+```
+
+Publish single-file builds for win-x86, win-x64, linux-x64, and linux-arm64 into `src/publish/`:
+
+```bash
+cd src
+./publish.sh
+```
+
+## Data
+
+Settings, the library, and logs live in the `OSTream` folder under the user's application data directory (`~/.config/OSTream` on Linux, `%APPDATA%\OSTream` on Windows). Set `KHI_CONFIG_DIR` to use another folder. Logs are in its `logs` folder; `ostream.1.log` is the previous session.
+
+## License
+
+See [LICENSE](LICENSE).

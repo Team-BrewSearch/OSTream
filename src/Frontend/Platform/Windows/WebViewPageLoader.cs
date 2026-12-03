@@ -62,7 +62,7 @@ internal sealed class WebViewPageLoader(Func<TopLevel?> host, string dataDir, IL
                     string title = await ScriptAsync(web, "document.title");
                     if (status == 403 && title.StartsWith("Just a moment", StringComparison.Ordinal))
                     {
-                        continue; // Cloudflare's challenge page reloads itself once its script passes.
+                        continue;
                     }
                     log.LogWarning("KHInsider returned {Status} for {Url} in WebView2 (title: {Title})", status, url, title);
                     throw KhinsiderClient.StatusError(status);

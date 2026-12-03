@@ -26,9 +26,6 @@ public sealed partial class RailViewModel : ViewModelBase
             if (old.RailTab != now.RailTab)
             {
                 OnPropertyChanged(nameof(IsDownloadsTab));
-            }
-            if (old.RailTab != now.RailTab)
-            {
                 OnPropertyChanged(nameof(IsUpNextTab));
             }
             if (old.RailCollapsed != now.RailCollapsed)

@@ -48,13 +48,10 @@ internal sealed class SmtcSession : IMediaSession
         PlayerService player = _app.Player;
         switch (e.Button)
         {
-            case SystemMediaTransportControlsButton.Play when player.Status != PlayStatus.Playing: player.Toggle(); break;
-            case SystemMediaTransportControlsButton.Pause when player.Status == PlayStatus.Playing: player.Toggle(); break;
+            case SystemMediaTransportControlsButton.Play: player.Play(); break;
+            case SystemMediaTransportControlsButton.Pause: player.Pause(); break;
             case SystemMediaTransportControlsButton.Stop:
-                if (player.Status == PlayStatus.Playing)
-                {
-                    player.Toggle();
-                }
+                player.Pause();
                 player.Seek(0);
                 break;
             case SystemMediaTransportControlsButton.Next: player.Next(); break;

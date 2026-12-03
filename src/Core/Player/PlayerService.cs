@@ -285,12 +285,19 @@ public sealed class PlayerService : IDisposable
                 Emit();
                 break;
             case EngineEventKind.Paused:
-                if (Status == PlayStatus.Loading)
+                if (Status == PlayStatus.Loading && !_sourceReady)
                 {
                     return;
                 }
                 Status = Current is null ? PlayStatus.Idle : PlayStatus.Paused;
                 Emit();
+                break;
+            case EngineEventKind.DeviceError:
+                Status = Current is null ? PlayStatus.Idle : PlayStatus.Paused;
+                Error = e.Error;
+                Emit();
+                Log.LogError("Audio output unavailable: {Message}", e.Error);
+                _notifier.Toast("Can't play audio", ToastKind.Error, e.Error ?? "");
                 break;
             case EngineEventKind.Waiting:
                 if (Status != PlayStatus.Playing)
@@ -372,21 +379,35 @@ public sealed class PlayerService : IDisposable
     }
     public void Toggle()
     {
-        if (Current is null || Status == PlayStatus.Loading)
+        if (Status is PlayStatus.Playing or PlayStatus.Loading)
+        {
+            Pause();
+        }
+        else
+        {
+            Play();
+        }
+    }
+    public void Play()
+    {
+        if (Current is null || Status is PlayStatus.Playing or PlayStatus.Loading)
         {
             return;
         }
-        if (Status == PlayStatus.Playing)
-        {
-            _engine.Pause();
-        }
-        else if (!_sourceReady)
+        if (!_sourceReady)
         {
             _ = Load();
         }
         else
         {
             _engine.Play();
+        }
+    }
+    public void Pause()
+    {
+        if (_sourceReady && Status is PlayStatus.Playing or PlayStatus.Loading)
+        {
+            _engine.Pause();
         }
     }
     public void Next(bool auto = false)
