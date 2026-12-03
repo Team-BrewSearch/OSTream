@@ -1,4 +1,5 @@
 # OSTream
+[![Ask DeepWiki](https://img.shields.io/badge/Ask%20DeepWiki-Team--BrewSearch%2FOSTream-blue)](https://deepwiki.com/Team-BrewSearch/OSTream)
 
 OSTream is a desktop client for [KHInsider](https://downloads.khinsider.com/), a site that hosts video game soundtracks. It browses the catalog, streams tracks, and downloads albums to disk. It runs on Windows and Linux and is built with Avalonia and .NET 10.
 
