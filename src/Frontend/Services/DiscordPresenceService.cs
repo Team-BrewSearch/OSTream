@@ -14,7 +14,6 @@ namespace OSTream.Frontend.Services;
 internal sealed class DiscordPresenceService : IDisposable
 {
     private const string AppId = "1555014150030237777";
-    private const string RepoUrl = "https://github.com/Team-BrewSearch/OSTream";
     private const char Filler = '\u3164';
     private const int MaxText = 128;
     private const int MaxUrlLength = 256;
@@ -303,8 +302,8 @@ internal sealed class DiscordPresenceService : IDisposable
                 LargeImageText = Credits(info, paused),
             },
             Buttons = trackUrl is null
-                ? [new Button { Label = "View App On GitHub", Url = RepoUrl }]
-                : [new Button { Label = "Play on KHInsider", Url = trackUrl }, new Button { Label = "View App On GitHub", Url = RepoUrl }],
+                ? [new Button { Label = "View App On GitHub", Url = Config.RepoUrl }]
+                : [new Button { Label = "Play on KHInsider", Url = trackUrl }, new Button { Label = "View App On GitHub", Url = Config.RepoUrl }],
         };
         if (!paused && time.Duration > 0)
         {

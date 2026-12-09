@@ -21,6 +21,9 @@ public sealed record SettingsData
     public bool RailCollapsed { get; init; }
     public RailTab RailTab { get; init; } = RailTab.Downloads;
     public string DownloadDir { get; init; } = "";
+    public bool ListenBrainzEnabled { get; init; } = true;
+    public string ListenBrainzToken { get; init; } = "";
+    public string ListenBrainzUser { get; init; } = "";
     public WindowBounds? Window { get; init; }
 }
 public static class AudioFormatExtensions

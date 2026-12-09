@@ -8,7 +8,16 @@ public sealed class SettingsStore : IDisposable
     public SettingsStore() : this(Path.Combine(AppPaths.ConfigDir, "settings.json")) { }
     public SettingsStore(string path)
     {
-        Store = new(path, JsonContext.Default.SettingsData, new SettingsData());
+        Store = new(path, JsonContext.Default.SettingsData, new SettingsData(), Normalize);
+    }
+    private static SettingsData Normalize(SettingsData data)
+    {
+        return data with
+        {
+            DownloadDir = data.DownloadDir ?? "",
+            ListenBrainzToken = data.ListenBrainzToken ?? "",
+            ListenBrainzUser = data.ListenBrainzUser ?? "",
+        };
     }
     internal JsonStore<SettingsData> Store { get; }
     public SettingsData Value => Store.Value;

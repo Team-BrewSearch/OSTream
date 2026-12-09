@@ -163,6 +163,46 @@
     <Style Selector=":is(Control).mobile Border#Flyout">
       <Setter Property="Margin" Value="0,72,12,0" />
     </Style>
+    <Style Selector="Button.switch">
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background" Value="{DynamicResource Control}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Border2}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <c:BrushFadeTransition Property="Background" Duration="0:0:0.18" Easing="0.4,0.2,0.2,1" />
+          <c:BrushFadeTransition Property="BorderBrush" Duration="0:0:0.18" Easing="0.4,0.2,0.2,1" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.switch:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource Border3}" />
+    </Style>
+    <Style Selector="Button.switch.on">
+      <Setter Property="Background" Value="{DynamicResource Accent}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+    </Style>
+    <Style Selector="Button.switch Border.knob">
+      <Setter Property="Width" Value="12" />
+      <Setter Property="Height" Value="12" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Background" Value="{DynamicResource Text3}" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="RenderTransform" Value="none" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="0.16,1,0.3,1" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.switch.on Border.knob">
+      <Setter Property="Background" Value="{DynamicResource OnAccent}" />
+      <Setter Property="RenderTransform" Value="translateX(18px)" />
+    </Style>
   </UserControl.Styles>
   <Panel>
     <Grid Name="Bar" Height="64" VerticalAlignment="Top" Background="{DynamicResource Glass}">
@@ -268,6 +308,47 @@
             <Button Classes="btn ghost sm" Command="{Binding OpenDownloadDirCommand}">
               <c:IconText Kind="External" IconSize="13" Text="Open" />
             </Button>
+          </StackPanel>
+          <Border Classes="divider" Margin="0,16,0,14" />
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="ListenBrainz" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="text-link" Command="{Binding OpenListenBrainzCommand}"
+                      ToolTip.Tip="Get your ListenBrainz user token">
+                <c:IconText Kind="External" IconSize="11" Text="Get token" />
+              </Button>
+            </Grid>
+            <TextBlock Text="Keep a history of what you play. Connect with the user token from your ListenBrainz settings."
+                       FontSize="11.5" Foreground="{DynamicResource Text3}" TextWrapping="Wrap"
+                       IsVisible="{Binding !ListenBrainzConnected}" />
+            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ListenBrainzConnected}">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource Green}"
+                          VerticalAlignment="Center" IsVisible="{Binding ListenBrainzEnabled}" />
+                  <TextBlock Text="{Binding ListenBrainzAccount}" FontSize="12" FontWeight="Medium" />
+                </StackPanel>
+                <TextBlock Text="{Binding ListenBrainzState}" FontSize="11" Foreground="{DynamicResource Text3}" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="switch" Classes.on="{Binding ListenBrainzEnabled}"
+                      Command="{Binding ToggleListenBrainzCommand}" ToolTip.Tip="Scrobble to ListenBrainz"
+                      AutomationProperties.Name="ListenBrainz scrobbling">
+                <Panel Width="30" Height="16">
+                  <Border Classes="knob" />
+                </Panel>
+              </Button>
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Classes="btn secondary sm" Command="{Binding ConnectListenBrainzCommand}"
+                      IsVisible="{Binding !ListenBrainzConnected}" IsEnabled="{Binding !ListenBrainzBusy}">
+                <c:IconText Kind="Link" IconSize="13" Text="Connect…" />
+              </Button>
+              <Button Classes="btn ghost sm" Command="{Binding DisconnectListenBrainzCommand}"
+                      IsVisible="{Binding ListenBrainzConnected}">
+                <c:IconText Kind="X" IconSize="12" Text="Disconnect" />
+              </Button>
+              <c:Spinner Size="14" IsVisible="{Binding ListenBrainzBusy}" Animate="{Binding ListenBrainzBusy}" VerticalAlignment="Center" />
+            </StackPanel>
           </StackPanel>
         </StackPanel>
       </Panel>
