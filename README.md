@@ -36,7 +36,7 @@ OSTream is a desktop client for [KHInsider](https://downloads.khinsider.com/), a
 - Optional [ListenBrainz](https://listenbrainz.org/) scrobbling, including now playing updates.
 - Connect with your user token in Settings, then pause or resume scrobbling without disconnecting.
 - Listens are matched to MusicBrainz recordings and releases so ListenBrainz gets the right artist, cover art, and links.
-- Listens that cannot be sent are queued on disk and retried.
+- Listens that cannot be sent are queued on disk and retried, up to 500 unsent listens. When the queue is full, the oldest listen is discarded and will not be retried.
 
 ## Keyboard shortcuts
 

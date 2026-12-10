@@ -32,12 +32,10 @@ public sealed class ListenBrainzService : IDisposable
     private readonly Lock _retryLock = new();
     private readonly SynchronizationContext? _ui;
     private Track? _track;
-    private string _trackKey = "";
     private long _startedAt;
     private double _played;
     private double _duration;
     private bool _submitted;
-    private bool _ended;
     private long _lastTick;
     private bool _wasPlaying;
     private volatile bool _disposed;
@@ -56,10 +54,11 @@ public sealed class ListenBrainzService : IDisposable
         _log = logger;
         _ui = SynchronizationContext.Current;
         _client = new ListenBrainzClient();
-        _store = new ListenBrainzStore();
+        _store = new ListenBrainzStore(_log, _notifier);
         _matcher = new MusicBrainzMatcher();
         player.Changed += OnPlayerChanged;
         player.TimeChanged += OnTimeChanged;
+        player.EngineEnded += OnEngineEnded;
         settings.Changed += OnSettingsChanged;
         if (Enabled)
         {
@@ -90,6 +89,35 @@ public sealed class ListenBrainzService : IDisposable
         await UpdateSettingsAsync(s => s with { ListenBrainzToken = clean, ListenBrainzUser = user, ListenBrainzEnabled = true }).ConfigureAwait(false);
         _log.LogInformation("ListenBrainz connected as {User}", user.Length > 0 ? user : "(unknown user)");
         return user;
+    }
+    public async Task ReplaceTokenAsync(string token, CancellationToken ct = default)
+    {
+        string clean = token.Trim();
+        if (clean.Length == 0)
+        {
+            throw new ListenBrainzException("Paste the user token from your ListenBrainz settings page.");
+        }
+        string user;
+        await _gate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            await WaitTurnAsync(ct).ConfigureAwait(false);
+            user = await _client.ValidateTokenAsync(clean, ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+        if (!string.Equals(_settings.Value.ListenBrainzUser, user, StringComparison.Ordinal))
+        {
+            lock (_lock)
+            {
+                _store.Clear();
+                ResetSession();
+            }
+        }
+        _notifiedToken = "";
+        await UpdateSettingsAsync(s => s with { ListenBrainzToken = clean, ListenBrainzUser = user, ListenBrainzEnabled = true }).ConfigureAwait(false);
     }
     private Task UpdateSettingsAsync(Func<SettingsData, SettingsData> patch)
     {
@@ -190,14 +218,10 @@ public sealed class ListenBrainzService : IDisposable
                 FinishSession();
                 return;
             }
-            if (!string.Equals(current.Path, _trackKey, StringComparison.Ordinal))
+            if (_track is null || current != _track)
             {
                 FinishSession();
                 Begin(current);
-            }
-            if (_ended && player.Status != PlayStatus.Playing)
-            {
-                FinishSession();
             }
             bool playing = player.Status == PlayStatus.Playing;
             if (playing && !_wasPlaying)
@@ -245,21 +269,17 @@ public sealed class ListenBrainzService : IDisposable
             {
                 _duration = duration;
             }
-            if (time.Duration > 0 && time.Current >= time.Duration - 0.25)
-            {
-                _ended = true;
-            }
-            if (_ended && time.Current < 1)
-            {
-                FinishSession();
-                Begin(track);
-                StartPlayback();
-                return;
-            }
             if (!_submitted && _played >= Threshold(_duration))
             {
                 SubmitSession(track, _duration, Math.Min(_played, _duration > 0 ? _duration : _played));
             }
+        }
+    }
+    private void OnEngineEnded()
+    {
+        lock (_lock)
+        {
+            FinishSession();
         }
     }
     private void BeginFromCurrent()
@@ -277,13 +297,12 @@ public sealed class ListenBrainzService : IDisposable
     }
     private void Begin(Track track)
     {
+        InvalidateNowPlaying();
         _track = track;
-        _trackKey = track.Path;
         _startedAt = 0;
         _played = 0;
         _duration = track.DurationSec;
         _submitted = false;
-        _ended = false;
         _lastTick = 0;
         _wasPlaying = false;
         EnsureAlbum(track.Album.Slug);
@@ -297,12 +316,12 @@ public sealed class ListenBrainzService : IDisposable
         _startedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         _played = 0;
         _submitted = false;
-        _ended = false;
         _lastTick = Environment.TickCount64;
         QueueNowPlaying(track);
     }
     private void FinishSession()
     {
+        InvalidateNowPlaying();
         if (_track is { } track && _startedAt > 0 && !_submitted)
         {
             double duration = _duration > 0 ? _duration : track.DurationSec;
@@ -316,14 +335,16 @@ public sealed class ListenBrainzService : IDisposable
     private void ResetSession()
     {
         _track = null;
-        _trackKey = "";
         _startedAt = 0;
         _played = 0;
         _duration = 0;
         _submitted = false;
-        _ended = false;
         _lastTick = 0;
         _wasPlaying = false;
+    }
+    private void InvalidateNowPlaying()
+    {
+        Interlocked.Increment(ref _nowPlayingVersion);
     }
     private static double Threshold(double duration)
     {
@@ -394,7 +415,7 @@ public sealed class ListenBrainzService : IDisposable
                 {
                     return;
                 }
-                await SendAsync(listen, ListenBrainzSubmission.PlayingNow, _cts.Token).ConfigureAwait(false);
+                await SendAsync(listen, ListenBrainzSubmission.PlayingNow, _cts.Token, version).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -416,7 +437,7 @@ public sealed class ListenBrainzService : IDisposable
             }
         });
     }
-    private async Task SendAsync(ListenBrainzQueuedListen listen, ListenBrainzSubmission kind, CancellationToken ct)
+    private async Task SendAsync(ListenBrainzQueuedListen listen, ListenBrainzSubmission kind, CancellationToken ct, long version)
     {
         string token = _settings.Value.ListenBrainzToken;
         if (token.Length == 0)
@@ -427,6 +448,15 @@ public sealed class ListenBrainzService : IDisposable
         try
         {
             await WaitTurnAsync(ct).ConfigureAwait(false);
+            if (version != Volatile.Read(ref _nowPlayingVersion) || !Enabled)
+            {
+                return;
+            }
+            token = _settings.Value.ListenBrainzToken;
+            if (token.Length == 0)
+            {
+                return;
+            }
             await _client.SubmitAsync(token, [listen], kind, ct).ConfigureAwait(false);
             _notifiedToken = "";
         }
@@ -657,6 +687,7 @@ public sealed class ListenBrainzService : IDisposable
         }
         _player.Changed -= OnPlayerChanged;
         _player.TimeChanged -= OnTimeChanged;
+        _player.EngineEnded -= OnEngineEnded;
         _settings.Changed -= OnSettingsChanged;
         _cts.Cancel();
         lock (_retryLock)

@@ -51,6 +51,7 @@ public sealed class PlayerService : IDisposable
     }
     public event Action? Changed;
     public event Action<PlaybackTime>? TimeChanged;
+    public event Action? EngineEnded;
     public PlayStatus Status { get; private set; } = PlayStatus.Idle;
     public string? Error { get; private set; }
     public PlayQueue Queue { get; } = new();
@@ -308,6 +309,7 @@ public sealed class PlayerService : IDisposable
                 Emit();
                 break;
             case EngineEventKind.Ended:
+                EngineEnded?.Invoke();
                 Next(auto: true);
                 break;
             case EngineEventKind.Error:

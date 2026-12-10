@@ -43,7 +43,7 @@ public sealed partial class TopBarViewModel : ViewModelBase
     public partial bool ListenBrainzConnected { get; private set; }
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ListenBrainzState))]
-    public partial bool ListenBrainzEnabled { get; private set; }
+    public partial bool ListenBrainzEnabled { get; set; }
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ListenBrainzAccount))]
     public partial string ListenBrainzUser { get; private set; } = "";
@@ -81,6 +81,14 @@ public sealed partial class TopBarViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsLightTheme));
         OnPropertyChanged(nameof(IsDarkTheme));
     }
+    partial void OnListenBrainzEnabledChanged(bool value)
+    {
+        if (value != _app.Settings.Value.ListenBrainzEnabled)
+        {
+            _app.ListenBrainz.SetEnabled(value);
+        }
+    }
+
     private void RefreshSettings()
     {
         Format = _app.Settings.Value.Format;
@@ -178,7 +186,7 @@ public sealed partial class TopBarViewModel : ViewModelBase
         {
             return;
         }
-        string? token = await _app.Dialogs.PromptAsync("Connect ListenBrainz", placeholder: "Paste your user token", confirm: "Connect");
+        string? token = await _app.Dialogs.PromptAsync("Connect ListenBrainz", placeholder: "Paste your user token", confirm: "Connect", concealed: true);
         if (token is null)
         {
             return;
@@ -203,6 +211,37 @@ public sealed partial class TopBarViewModel : ViewModelBase
         }
     }
     [RelayCommand]
+    private async Task ReplaceListenBrainzToken()
+    {
+        if (ListenBrainzBusy)
+        {
+            return;
+        }
+        string? token = await _app.Dialogs.PromptAsync("Replace ListenBrainz token", placeholder: "Paste your user token", confirm: "Replace", concealed: true);
+        if (token is null)
+        {
+            return;
+        }
+        ListenBrainzBusy = true;
+        try
+        {
+            await _app.ListenBrainz.ReplaceTokenAsync(token);
+            _app.Toasts.Toast("ListenBrainz token replaced", ToastKind.Success);
+        }
+        catch (ListenBrainzException ex)
+        {
+            _app.Toasts.Toast("Could not replace ListenBrainz token", ToastKind.Error, ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _app.Toasts.Error(ex, "Could not replace ListenBrainz token");
+        }
+        finally
+        {
+            ListenBrainzBusy = false;
+        }
+    }
+    [RelayCommand]
     private async Task DisconnectListenBrainz()
     {
         bool confirmed = await _app.Dialogs.ConfirmAsync("Disconnect ListenBrainz?",
@@ -214,13 +253,6 @@ public sealed partial class TopBarViewModel : ViewModelBase
         }
         _app.ListenBrainz.Disconnect();
         _app.Toasts.Toast("Disconnected from ListenBrainz", ToastKind.Info);
-    }
-    [RelayCommand]
-    private void ToggleListenBrainz()
-    {
-        bool enabled = !ListenBrainzEnabled;
-        _app.ListenBrainz.SetEnabled(enabled);
-        _app.Toasts.Toast(enabled ? "ListenBrainz scrobbling resumed" : "ListenBrainz scrobbling paused", ToastKind.Info);
     }
     [RelayCommand]
     private void OpenListenBrainz()

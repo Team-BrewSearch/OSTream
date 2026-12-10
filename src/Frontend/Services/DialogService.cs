@@ -13,6 +13,7 @@ public sealed partial class DialogViewModel : ObservableObject
     public string Placeholder { get; init; } = "";
     public string ConfirmLabel { get; init; } = "Confirm";
     public bool Danger { get; init; }
+    public bool IsConcealed { get; init; }
     public bool HasMessage => Message.Length > 0;
     [ObservableProperty] public partial string Value { get; set; } = "";
     internal Task<string?> Result => _result.Task;
@@ -52,9 +53,9 @@ public sealed partial class DialogService : ObservableObject
         Current = dialog;
         return dialog.Result;
     }
-    public Task<string?> PromptAsync(string title, string value = "", string placeholder = "", string confirm = "Save")
+    public Task<string?> PromptAsync(string title, string value = "", string placeholder = "", string confirm = "Save", bool concealed = false)
     {
-        return Show(new DialogViewModel { Title = title, IsPrompt = true, Value = value, Placeholder = placeholder, ConfirmLabel = confirm });
+        return Show(new DialogViewModel { Title = title, IsPrompt = true, Value = value, Placeholder = placeholder, ConfirmLabel = confirm, IsConcealed = concealed });
     }
     public async Task<bool> ConfirmAsync(string title, string message = "", string confirm = "Confirm", bool danger = false)
     {
