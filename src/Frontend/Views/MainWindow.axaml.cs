@@ -223,7 +223,7 @@ public partial class MainWindow : Window
         {
             _vm.Menus.Close();
         }
-        if (_vm.TopBar.IsSettingsOpen && !IsWithin(source, TopBar.FlyoutPanel) && !IsWithin(source, TopBar.SettingsAnchor))
+        if (_vm.TopBar.IsSettingsOpen && _vm.App.Dialogs.Current is null && !IsWithin(source, TopBar.FlyoutPanel) && !IsWithin(source, TopBar.SettingsAnchor))
         {
             _vm.TopBar.IsSettingsOpen = false;
         }

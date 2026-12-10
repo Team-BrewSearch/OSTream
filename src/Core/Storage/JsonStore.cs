@@ -17,6 +17,7 @@ public sealed class LowercaseEnumConverter<T>() : JsonStringEnumConverter<T>(Jso
                   typeof(LowercaseEnumConverter<RepeatMode>), typeof(LowercaseEnumConverter<RailTab>)])]
 [JsonSerializable(typeof(SettingsData))]
 [JsonSerializable(typeof(LibraryData))]
+[JsonSerializable(typeof(ListenBrainzQueueData))]
 internal sealed partial class JsonContext : JsonSerializerContext;
 public sealed class JsonStore<T> : IDisposable where T : class
 {

@@ -284,4 +284,28 @@
       </ControlTemplate>
     </Setter>
   </ControlTheme>
+  <ControlTheme x:Key="{x:Type ToggleSwitch}" TargetType="ToggleSwitch">
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Width="36" Height="20">
+          <Border Name="Track" Width="36" Height="20" CornerRadius="10" Background="{TemplateBinding Background}" />
+          <Canvas Name="PART_MovingKnobs" Width="36" Height="20">
+            <Border Name="Knob" Width="12" Height="12" CornerRadius="6" Background="{TemplateBinding Foreground}" Margin="2" VerticalAlignment="Center" />
+          </Canvas>
+          <ContentPresenter Name="PART_OffContentPresenter" />
+          <ContentPresenter Name="PART_OnContentPresenter" />
+          <Panel Name="PART_SwitchKnob" Width="12" Height="12" Background="Transparent" Margin="2" VerticalAlignment="Center" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:checked /template/ Border#Track">
+      <Setter Property="Background" Value="{DynamicResource Accent}" />
+    </Style>
+    <Style Selector="^:checked /template/ Border#Knob">
+      <Setter Property="Background" Value="{DynamicResource OnAccent}" />
+      <Setter Property="RenderTransform" Value="translateX(18px)" />
+    </Style>
+  </ControlTheme>
 </ResourceDictionary>

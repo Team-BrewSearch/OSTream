@@ -31,6 +31,13 @@ OSTream is a desktop client for [KHInsider](https://downloads.khinsider.com/), a
 - Light, dark, and system themes.
 - Discord Rich Presence shows the current track when Discord is running.
 
+### Scrobble
+
+- Optional [ListenBrainz](https://listenbrainz.org/) scrobbling, including now playing updates.
+- Connect with your user token in Settings, then pause or resume scrobbling without disconnecting.
+- Listens are matched to MusicBrainz recordings and releases so ListenBrainz gets the right artist, cover art, and links.
+- Listens that cannot be sent are queued on disk and retried, up to 500 unsent listens. When the queue is full, the oldest listen is discarded and will not be retried.
+
 ## Keyboard shortcuts
 
 | Key | Action |
@@ -67,6 +74,8 @@ cd src
 ## Data
 
 Settings, the library, and logs live in the `OSTream` folder under the user's application data directory (`~/.config/OSTream` on Linux, `%APPDATA%\OSTream` on Windows). Set `KHI_CONFIG_DIR` to use another folder. Logs are in its `logs` folder; `ostream.1.log` is the previous session.
+
+The ListenBrainz token is stored in `settings.json`, and listens waiting to be sent are kept in `listenbrainz.json`.
 
 ## License
 

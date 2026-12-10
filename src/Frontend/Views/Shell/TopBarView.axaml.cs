@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -19,6 +20,25 @@ public partial class TopBarView : UserControl
                 vm.FocusSearchRequested += FocusSearch;
             }
         };
+    }
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        if (TopLevel.GetTopLevel(this) is TopLevel top)
+        {
+            void Constrain()
+            {
+                double available = top.ClientSize.Height - (double)Flyout.Margin.Top - 16;
+                if (available > 0)
+                {
+                    Flyout.MaxHeight = available;
+                    double scrollMax = available - 32;
+                    FlyoutScroll.MaxHeight = scrollMax > 0 ? scrollMax : 0;
+                }
+            }
+            Constrain();
+            top.SizeChanged += (_, _) => Constrain();
+        }
     }
     private TopBarViewModel? Vm => DataContext as TopBarViewModel;
     public System.Action<bool>? FocusChanged { get; set; }

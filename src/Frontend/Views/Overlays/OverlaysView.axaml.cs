@@ -161,6 +161,7 @@ public partial class OverlaysView : UserControl
             _focusBeforeDialog = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
             Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
+                DialogInput.PasswordChar = dialog.IsConcealed ? '•' : '\0';
                 if (dialog.IsPrompt)
                 {
                     _ = DialogInput.Focus(NavigationMethod.Tab);

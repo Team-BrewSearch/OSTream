@@ -2,6 +2,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using OSTream.Core;
+using OSTream.Core.ListenBrainz;
 using OSTream.Core.Models;
 using OSTream.Frontend;
 using OSTream.Frontend.Navigation;
@@ -37,7 +38,19 @@ public sealed partial class TopBarViewModel : ViewModelBase
     [ObservableProperty] public partial AudioFormat Format { get; private set; }
     [ObservableProperty] public partial ThemeChoice Theme { get; private set; }
     [ObservableProperty] public partial string DownloadDir { get; private set; } = "";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ListenBrainzAccount))]
+    public partial bool ListenBrainzConnected { get; private set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ListenBrainzState))]
+    public partial bool ListenBrainzEnabled { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ListenBrainzAccount))]
+    public partial string ListenBrainzUser { get; private set; } = "";
+    [ObservableProperty] public partial bool ListenBrainzBusy { get; set; }
     public bool HasValue => SearchText.Length > 0;
+    public string ListenBrainzAccount => ListenBrainzUser.Length > 0 ? ListenBrainzUser : "ListenBrainz";
+    public string ListenBrainzState => ListenBrainzEnabled ? "Scrobbling" : "Paused";
     public bool IsSystemTheme => Theme == ThemeChoice.System;
     public bool IsLightTheme => Theme == ThemeChoice.Light;
     public bool IsDarkTheme => Theme == ThemeChoice.Dark;
@@ -68,11 +81,22 @@ public sealed partial class TopBarViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsLightTheme));
         OnPropertyChanged(nameof(IsDarkTheme));
     }
+    partial void OnListenBrainzEnabledChanged(bool value)
+    {
+        if (value != _app.Settings.Value.ListenBrainzEnabled)
+        {
+            _app.ListenBrainz.SetEnabled(value);
+        }
+    }
+
     private void RefreshSettings()
     {
         Format = _app.Settings.Value.Format;
         Theme = _app.Settings.Value.Theme;
         DownloadDir = _app.Settings.DownloadDir;
+        ListenBrainzConnected = _app.ListenBrainz.IsConnected;
+        ListenBrainzEnabled = _app.Settings.Value.ListenBrainzEnabled;
+        ListenBrainzUser = _app.Settings.Value.ListenBrainzUser;
     }
     public void Sync(Route route, bool focused)
     {
@@ -154,6 +178,86 @@ public sealed partial class TopBarViewModel : ViewModelBase
     private void OpenDownloadDir()
     {
         _ = _app.OpenJobFolder(null);
+    }
+    [RelayCommand]
+    private async Task ConnectListenBrainz()
+    {
+        if (ListenBrainzBusy)
+        {
+            return;
+        }
+        string? token = await _app.Dialogs.PromptAsync("Connect ListenBrainz", placeholder: "Paste your user token", confirm: "Connect", concealed: true);
+        if (token is null)
+        {
+            return;
+        }
+        ListenBrainzBusy = true;
+        try
+        {
+            string user = await _app.ListenBrainz.ConnectAsync(token);
+            _app.Toasts.Toast(user.Length > 0 ? $"Connected to ListenBrainz as {user}" : "Connected to ListenBrainz", ToastKind.Success);
+        }
+        catch (ListenBrainzException ex)
+        {
+            _app.Toasts.Toast("Could not connect ListenBrainz", ToastKind.Error, ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _app.Toasts.Error(ex, "Could not connect ListenBrainz");
+        }
+        finally
+        {
+            ListenBrainzBusy = false;
+        }
+    }
+    [RelayCommand]
+    private async Task ReplaceListenBrainzToken()
+    {
+        if (ListenBrainzBusy)
+        {
+            return;
+        }
+        string? token = await _app.Dialogs.PromptAsync("Replace ListenBrainz token", placeholder: "Paste your user token", confirm: "Replace", concealed: true);
+        if (token is null)
+        {
+            return;
+        }
+        ListenBrainzBusy = true;
+        try
+        {
+            await _app.ListenBrainz.ReplaceTokenAsync(token);
+            _app.Toasts.Toast("ListenBrainz token replaced", ToastKind.Success);
+        }
+        catch (ListenBrainzException ex)
+        {
+            _app.Toasts.Toast("Could not replace ListenBrainz token", ToastKind.Error, ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _app.Toasts.Error(ex, "Could not replace ListenBrainz token");
+        }
+        finally
+        {
+            ListenBrainzBusy = false;
+        }
+    }
+    [RelayCommand]
+    private async Task DisconnectListenBrainz()
+    {
+        bool confirmed = await _app.Dialogs.ConfirmAsync("Disconnect ListenBrainz?",
+            "OSTream will stop scrobbling. Any listens that have not reached ListenBrainz yet will be discarded.",
+            "Disconnect", danger: true);
+        if (!confirmed)
+        {
+            return;
+        }
+        _app.ListenBrainz.Disconnect();
+        _app.Toasts.Toast("Disconnected from ListenBrainz", ToastKind.Info);
+    }
+    [RelayCommand]
+    private void OpenListenBrainz()
+    {
+        _ = _app.Shell.OpenUrl(Config.ListenBrainzSettingsUrl);
     }
     [RelayCommand]
     private void Home()

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using OSTream.Core.Downloads;
 using OSTream.Core.Khinsider;
+using OSTream.Core.ListenBrainz;
 using OSTream.Core.Logging;
 using OSTream.Core.Player;
 using OSTream.Core.Storage;
@@ -51,6 +52,7 @@ public sealed class AppServices : IDisposable
         Manager = new DownloadManager(Client, () => Settings.DownloadDir, Log);
         Downloads = new DownloadService(Manager, Settings, Catalog, Toasts, OpenJobFolder, Log);
         Player = new PlayerService(Client, Settings, Library, Toasts, Log);
+        ListenBrainz = new ListenBrainzService(Player, Settings, Catalog, Toasts, Log);
         DiscordPresence = new DiscordPresenceService(this, Log);
         Navigator = new Navigator();
         Dialogs = new DialogService();
@@ -69,6 +71,7 @@ public sealed class AppServices : IDisposable
     public DownloadManager Manager { get; }
     public DownloadService Downloads { get; }
     public PlayerService Player { get; }
+    public ListenBrainzService ListenBrainz { get; }
     internal DiscordPresenceService DiscordPresence { get; }
     public Navigator Navigator { get; }
     public DialogService Dialogs { get; }
@@ -112,6 +115,7 @@ public sealed class AppServices : IDisposable
         }
         MediaSession.Dispose();
         DiscordPresence.Dispose();
+        ListenBrainz.Dispose();
         Player.Dispose();
         Downloads.Dispose();
         Manager.Dispose();
