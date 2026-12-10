@@ -39,6 +39,7 @@ public sealed class ListenBrainzService : IDisposable
     private long _lastTick;
     private bool _wasPlaying;
     private volatile bool _disposed;
+    private long _credentialGeneration;
     private int _flushing;
     private long _lastRequest;
     private long _nowPlayingVersion;
@@ -97,6 +98,7 @@ public sealed class ListenBrainzService : IDisposable
         {
             throw new ListenBrainzException("Paste the user token from your ListenBrainz settings page.");
         }
+        long generation = Volatile.Read(ref _credentialGeneration);
         string user;
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
@@ -108,21 +110,21 @@ public sealed class ListenBrainzService : IDisposable
         {
             _gate.Release();
         }
-        if (!string.Equals(_settings.Value.ListenBrainzUser, user, StringComparison.Ordinal))
+        if (generation != Volatile.Read(ref _credentialGeneration))
         {
-            lock (_lock)
-            {
-                _store.Clear();
-                ResetSession();
-            }
+            return;
         }
         _notifiedToken = "";
-        await UpdateSettingsAsync(s => s with { ListenBrainzToken = clean, ListenBrainzUser = user, ListenBrainzEnabled = true }).ConfigureAwait(false);
+        await UpdateSettingsAsync(s => s with { ListenBrainzToken = clean, ListenBrainzUser = user, ListenBrainzEnabled = true }, generation).ConfigureAwait(false);
     }
-    private Task UpdateSettingsAsync(Func<SettingsData, SettingsData> patch)
+    private Task UpdateSettingsAsync(Func<SettingsData, SettingsData> patch, long? expectedGeneration = null)
     {
         if (_ui is null || SynchronizationContext.Current == _ui)
         {
+            if (expectedGeneration.HasValue && expectedGeneration.Value != Volatile.Read(ref _credentialGeneration))
+            {
+                return Task.CompletedTask;
+            }
             _settings.Update(patch);
             return Task.CompletedTask;
         }
@@ -131,6 +133,16 @@ public sealed class ListenBrainzService : IDisposable
         {
             try
             {
+                if (expectedGeneration.HasValue && expectedGeneration.Value != Volatile.Read(ref _credentialGeneration))
+                {
+                    done.SetResult();
+                    return;
+                }
+                if (_disposed)
+                {
+                    done.SetResult();
+                    return;
+                }
                 _settings.Update(patch);
                 done.SetResult();
             }
@@ -144,6 +156,7 @@ public sealed class ListenBrainzService : IDisposable
     public void Disconnect()
     {
         Interlocked.Increment(ref _nowPlayingVersion);
+        Interlocked.Increment(ref _credentialGeneration);
         _store.Clear();
         _settings.Update(s => s with { ListenBrainzToken = "", ListenBrainzUser = "", ListenBrainzEnabled = true });
         _log.LogInformation("ListenBrainz disconnected");
@@ -163,12 +176,15 @@ public sealed class ListenBrainzService : IDisposable
             return;
         }
         CancelRetry();
-        _ui.PostOrRun(() => ApplySettings(now));
+        bool accountChanged = !string.Equals(old.ListenBrainzUser, now.ListenBrainzUser, StringComparison.Ordinal);
+        bool resetSession = accountChanged || old.ListenBrainzEnabled != now.ListenBrainzEnabled
+            || !(now.ListenBrainzEnabled && now.ListenBrainzToken.Length > 0);
+        _ui.PostOrRun(() => ApplySettings(now, resetSession, accountChanged));
     }
-    private void ApplySettings(SettingsData now)
+    private void ApplySettings(SettingsData now, bool resetSession, bool accountChanged)
     {
         bool enabled = now.ListenBrainzEnabled && now.ListenBrainzToken.Length > 0;
-        if (!enabled)
+        if (resetSession)
         {
             Interlocked.Increment(ref _nowPlayingVersion);
         }
@@ -178,10 +194,17 @@ public sealed class ListenBrainzService : IDisposable
             {
                 return;
             }
-            ResetSession();
-            if (enabled)
+            if (resetSession)
             {
-                BeginFromCurrent();
+                if (accountChanged)
+                {
+                    _store.Clear();
+                }
+                ResetSession();
+                if (enabled)
+                {
+                    BeginFromCurrent();
+                }
             }
         }
         if (enabled)
