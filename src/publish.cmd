@@ -20,6 +20,7 @@ echo   2. win-x64
 echo   3. linux-x64
 echo   4. linux-arm64
 echo Enter numbers (e.g. 1 3), or leave blank or enter 0 for all:
+set "ANSWER="
 set /p ANSWER=
 if "%ANSWER%"=="" goto :select_all
 if "%ANSWER%"=="0" goto :select_all
@@ -107,11 +108,12 @@ if "%SEVENZ%"=="" (
     echo [ERROR] 7-Zip not found. Install 7-Zip or set SEVENZ_CMD to override.
     set /a ERROR_COUNT+=1
 )
+goto :eof
 
 :PackageOutputs
-if not defined PUBLISHED goto :Finish
+if not defined PUBLISHED goto :eof
 for %%R in (!PUBLISHED!) do call :Package "%%R"
-goto :Finish
+goto :eof
 
 :Package
 set "RUNTIME=%~1"
@@ -131,7 +133,7 @@ if "%FILES%"=="" (
 )
 echo.
 echo ============================================
-echo   Packaging %RUNTIME% -> %OUT%
+echo   Packaging %RUNTIME% -^> %OUT%
 echo ============================================
 pushd "%SRC%" >nul
 "%SEVENZ%" a -t7z -mx=9 "%OUT%" %FILES%

@@ -18,7 +18,9 @@ internal static class Program
                 AppPaths.DownloadDirOverride = AppPaths.Normalize(args[i + 1]);
             }
         }
-        if (!SingleInstance.TryAcquire(AppPaths.ConfigDir, out SingleInstance? instance))
+        bool relaunch = Array.IndexOf(args, "--relaunch") >= 0;
+        TimeSpan lockWait = relaunch ? TimeSpan.FromSeconds(10) : TimeSpan.Zero;
+        if (!SingleInstance.TryAcquire(AppPaths.ConfigDir, out SingleInstance? instance, lockWait))
         {
             return 0;
         }

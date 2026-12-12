@@ -39,6 +39,14 @@
     <Style Selector="Button.track-row.playing">
       <Setter Property="Background" Value="{DynamicResource AccentSofter}" />
     </Style>
+    <Style Selector="Button.track-row:focus-visible">
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.track-row.playing:focus-visible">
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
     <Style Selector="Button.track-row.playing:pointerover">
       <Setter Property="Background" Value="{DynamicResource Bg2}" />
     </Style>

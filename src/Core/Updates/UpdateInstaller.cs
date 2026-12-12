@@ -22,19 +22,27 @@ public sealed class UpdateInstaller
     {
         ReleaseAsset asset = update.Asset;
         string archivePath = Path.Combine(Path.GetTempPath(), "ostree-" + Path.GetFileNameWithoutExtension(asset.Name) + "-" + Guid.NewGuid().ToString("N") + Path.GetExtension(asset.Name));
-        await DownloadAsync(asset, archivePath, cancellationToken).ConfigureAwait(false);
         string extractDir = Path.Combine(Path.GetTempPath(), "ostree-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(extractDir);
-        await ExtractAsync(archivePath, extractDir, cancellationToken).ConfigureAwait(false);
-        File.Delete(archivePath);
-        string exePath = FindExecutable(extractDir);
-        ReplaceExecutable(exePath);
+        try
+        {
+            await DownloadAsync(asset, archivePath, cancellationToken).ConfigureAwait(false);
+            Directory.CreateDirectory(extractDir);
+            await ExtractAsync(archivePath, extractDir, cancellationToken).ConfigureAwait(false);
+            string exePath = FindExecutable(extractDir);
+            ReplaceExecutable(exePath);
+        }
+        finally
+        {
+            TryDeleteFile(archivePath);
+            TryDeleteDirectory(extractDir);
+        }
+        Environment.Exit(0);
     }
     private async Task DownloadAsync(ReleaseAsset asset, string path, CancellationToken cancellationToken)
     {
         using HttpRequestMessage request = new(HttpMethod.Get, asset.Url);
         _ = request.Headers.TryAddWithoutValidation("User-Agent", Config.UserAgent);
-        using HttpResponseMessage response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        using HttpResponseMessage response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         await using Stream stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
         await using FileStream file = new(path, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
@@ -73,11 +81,69 @@ public sealed class UpdateInstaller
     {
         string exe = Environment.ProcessPath ?? throw new InvalidOperationException("The current process has no executable path.");
         string backup = exe + ".old";
-        File.Move(exe, backup);
-        File.Move(newPath, exe);
-        SetUnixFileMode(exe);
-        Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true });
-        Environment.Exit(0);
+        string staged = exe + ".new";
+        if (File.Exists(backup))
+        {
+            File.Delete(backup);
+        }
+        bool replaced = false;
+        try
+        {
+            File.Copy(newPath, staged, true);
+            SetUnixFileMode(staged);
+            File.Move(exe, backup);
+            File.Move(staged, exe);
+            replaced = true;
+            SetUnixFileMode(exe);
+            ProcessStartInfo startInfo = new(exe) { UseShellExecute = false, CreateNoWindow = true };
+            startInfo.ArgumentList.Add("--relaunch");
+            Process.Start(startInfo);
+        }
+        catch
+        {
+            try
+            {
+                if (File.Exists(backup))
+                {
+                    if (replaced && File.Exists(exe))
+                    {
+                        File.Delete(exe);
+                    }
+                    File.Move(backup, exe);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+            TryDeleteFile(staged);
+            throw;
+        }
+    }
+    private static void TryDeleteFile(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+    private static void TryDeleteDirectory(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, true);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
     }
     private static void SetUnixFileMode(string path)
     {

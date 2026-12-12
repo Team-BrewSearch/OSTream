@@ -50,7 +50,7 @@ ask_systems() {
         selected=()
         ok=1
         for tok in "${parts[@]}"; do
-            if ! [[ "$tok" =~ ^[0-9]+$ ]]; then
+            if ! [[ "$tok" =~ ^(0|[1-9][0-9]*)$ ]]; then
                 echo "[ERROR] Invalid entry: '$tok'"
                 ok=0
                 break

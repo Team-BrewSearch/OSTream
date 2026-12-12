@@ -224,7 +224,7 @@
               ToolTip.Tip="OSTream home" AutomationProperties.Name="OSTream home">
         <StackPanel Orientation="Horizontal" Spacing="10">
           <Border Classes="brand-mark">
-            <c:Icon Kind="MusicBrand" Size="16" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <c:Icon Kind="MusicBrand" Size="16" Foreground="{DynamicResource Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
           <TextBlock Name="BrandName" Text="OSTream" FontSize="15" FontWeight="SemiBold" LetterSpacing="-0.2" VerticalAlignment="Center" />
         </StackPanel>
