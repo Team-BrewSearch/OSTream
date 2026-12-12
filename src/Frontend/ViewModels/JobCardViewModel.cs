@@ -102,10 +102,10 @@ public sealed partial class JobCardViewModel : ViewModelBase
         {
             JobStatus.Queued => "Queued",
             JobStatus.Running when job.BytesDone == 0 && c.Done == 0 => "Starting…",
-            JobStatus.Running => c.Total == 1 ? $"Downloading · {Formatting.JsRound(job.Percent)}%" : $"Downloading {c.Done} / {c.Total}",
-            JobStatus.Done => $"Done · {Formatting.Bytes(job.BytesDone)}{(c.Fallback > 0 ? $" · {c.Fallback} {job.FallbackLabel}" : "")}",
-            JobStatus.Partial => $"{c.Failed} failed · {c.Done} / {c.Total} saved",
-            JobStatus.Canceled => c.Done > 0 ? $"Canceled · {c.Done} / {c.Total} saved" : "Canceled",
+            JobStatus.Running => "Downloading",
+            JobStatus.Done => "Done",
+            JobStatus.Partial => "Partial",
+            JobStatus.Canceled => "Canceled",
             _ => job.Error ?? "Failed",
         };
     }

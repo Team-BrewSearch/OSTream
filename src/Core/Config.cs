@@ -6,7 +6,10 @@ public sealed record AlbumListInfo(string Id, string Label, string Title, string
 public static class Config
 {
     public const string AppName = "OSTream";
-    public const string RepoUrl = "https://github.com/Team-BrewSearch/OSTream";
+    public const string RepoSlug = "Team-BrewSearch/OSTream";
+    public const string RepoUrl = "https://github.com/" + RepoSlug;
+    public const string GitHubApiBase = "https://api.github.com/repos/";
+    public const string GitHubReleasesApi = GitHubApiBase + RepoSlug + "/releases/latest";
     public const string BaseUrl = "https://downloads.khinsider.com";
     public const string Host = "downloads.khinsider.com";
     public const string ListenBrainzApi = "https://api.listenbrainz.org";
@@ -14,7 +17,7 @@ public static class Config
     public const int ListenBrainzQueueLimit = 500;
     public const int ListenBrainzBatchSize = 100;
     public const string MusicBrainzApi = "https://musicbrainz.org/ws/2";
-    public const string MusicBrainzUserAgent = AppName + "/1.0.0 ( " + RepoUrl + " )";
+    public const string MusicBrainzUserAgent = AppName + "/1.1.0 ( " + RepoUrl + " )";
     public const int MusicBrainzSearchLimit = 25;
     public const int MusicBrainzCacheSize = 512;
     public const string AlbumPath = "/game-soundtracks/album/";

@@ -115,15 +115,9 @@
     <Setter Property="Background" Value="{DynamicResource Accent}" />
     <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
   </Style>
-  <Style Selector="Button.btn.primary /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="BoxShadow" Value="{DynamicResource Glow20}" />
-  </Style>
   <Style Selector="Button.btn.primary:pointerover:not(:disabled)">
     <Setter Property="Background" Value="{DynamicResource Accent2}" />
     <Setter Property="RenderTransform" Value="translateY(-1px)" />
-  </Style>
-  <Style Selector="Button.btn.primary:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="BoxShadow" Value="{DynamicResource Glow28}" />
   </Style>
   <Style Selector="Button.btn.secondary">
     <Setter Property="Background" Value="{DynamicResource Bg2}" />
@@ -192,6 +186,7 @@
     <Setter Property="Foreground" Value="{DynamicResource Text3}" />
     <Setter Property="FontSize" Value="12" />
     <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
   </Style>
   <Style Selector="Button.text-link c|IconText">
     <Setter Property="Spacing" Value="5" />
@@ -232,6 +227,11 @@
   </Style>
   <Style Selector="Border.segmented Button.seg.on /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BoxShadow" Value="{DynamicResource SegmentedActiveShadow}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.18" Easing="0.4,0.2,0.2,1" />
+      </Transitions>
+    </Setter>
   </Style>
   <Style Selector="Border.segmented Button.seg TextBlock.count">
     <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
@@ -241,6 +241,7 @@
   </Style>
   <Style Selector="Border.segmented Button.seg.on TextBlock.count">
     <Setter Property="Foreground" Value="{DynamicResource Accent2}" />
+    <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
   </Style>
   <Style Selector="Border.tag">
     <Setter Property="Padding" Value="9,3" />
@@ -285,6 +286,11 @@
   </Style>
   <Style Selector="TextBox.input:focus /template/ Border#border">
     <Setter Property="BoxShadow" Value="{DynamicResource FocusRing}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.18" Easing="0.4,0.2,0.2,1" />
+      </Transitions>
+    </Setter>
   </Style>
     <Style Selector="Border.album-card">
       <Setter Property="Background" Value="{DynamicResource Bg2}" />
@@ -333,6 +339,7 @@
     </Style>
     <Style Selector="Panel.card.sel TextBlock.card-title">
       <Setter Property="Foreground" Value="{DynamicResource Accent2}" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
     </Style>
     <Style Selector="Button.album-link">
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />

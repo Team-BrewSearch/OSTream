@@ -10,8 +10,7 @@
       <Setter Property="Width" Value="32" />
       <Setter Property="Height" Value="32" />
       <Setter Property="CornerRadius" Value="9" />
-      <Setter Property="Background" Value="{StaticResource BrandGradient}" />
-      <Setter Property="BoxShadow" Value="{DynamicResource BrandGlow}" />
+      <Setter Property="Background" Value="{DynamicResource Control}" />
     </Style>
     <Style Selector="Border#Search">
       <Setter Property="Height" Value="38" />
@@ -41,12 +40,14 @@
     </Style>
     <Style Selector="Border#Search.focused c|Icon#SearchIcon">
       <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
     </Style>
     <Style Selector="Button.search-clear">
       <Setter Property="Width" Value="24" />
       <Setter Property="Height" Value="24" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="Foreground" Value="{DynamicResource Text3}" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
     </Style>
     <Style Selector="Button.search-clear:pointerover">
       <Setter Property="Foreground" Value="{DynamicResource Text}" />
@@ -78,6 +79,11 @@
     </Style>
     <Style Selector="Button.theme-option.on /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="BoxShadow" Value="{DynamicResource ThemeOptionSelected}" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.18" Easing="0.4,0.2,0.2,1" />
+        </Transitions>
+      </Setter>
     </Style>
     <Style Selector="Button.theme-option c|IconText">
       <Setter Property="Spacing" Value="5" />
@@ -88,6 +94,7 @@
     </Style>
     <Style Selector="Button.theme-option.on c|IconText">
       <Setter Property="TextElement.Foreground" Value="{DynamicResource Text}" />
+      <Setter Property="Transitions" Value="{StaticResource ButtonTransitions}" />
     </Style>
     <Style Selector="Border.theme-check">
       <Setter Property="Width" Value="16" />
@@ -319,9 +326,6 @@
                 <c:IconText Kind="External" IconSize="11" Text="Get token" />
               </Button>
             </Grid>
-            <TextBlock Text="Keep a history of what you play. Connect with the user token from your ListenBrainz settings."
-                       FontSize="11.5" Foreground="{DynamicResource Text3}" TextWrapping="Wrap"
-                       IsVisible="{Binding !ListenBrainzConnected}" />
             <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ListenBrainzConnected}">
               <StackPanel Spacing="2" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -350,6 +354,22 @@
               </Button>
               <c:Spinner Size="14" IsVisible="{Binding ListenBrainzBusy}" Animate="{Binding ListenBrainzBusy}" VerticalAlignment="Center" />
             </StackPanel>
+          </StackPanel>
+          <Border Classes="divider" Margin="0,16,0,14" />
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Updates" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding CurrentVersion}" FontSize="11" Classes="mono" Foreground="{DynamicResource Text3}" VerticalAlignment="Center" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Auto-update" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUpdate}"
+                            AutomationProperties.Name="Auto-update"
+                            ToolTip.Tip="Install updates automatically" />
+            </Grid>
+            <Button Classes="btn secondary sm" Command="{Binding CheckForUpdatesCommand}">
+              <c:IconText Kind="External" IconSize="13" Text="Check for updates" />
+            </Button>
           </StackPanel>
         </StackPanel>
         </ScrollViewer>

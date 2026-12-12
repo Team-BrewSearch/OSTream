@@ -5,6 +5,7 @@ using OSTream.Core.ListenBrainz;
 using OSTream.Core.Logging;
 using OSTream.Core.Player;
 using OSTream.Core.Storage;
+using OSTream.Core.Updates;
 using OSTream.Frontend.Navigation;
 using OSTream.Frontend.Platform;
 using OSTream.Frontend.Services;
@@ -21,6 +22,7 @@ public sealed class AppServices : IDisposable
 {
     private readonly FileLoggerProvider _logs;
     private readonly HttpClient _imageHttp;
+    private readonly HttpClient _updateHttp;
 #if WINDOWS
     private readonly Platform.Windows.WebViewPageLoader? _webPages;
 #endif
@@ -49,6 +51,8 @@ public sealed class AppServices : IDisposable
         Shell = new PlatformShell(Toasts);
         _imageHttp = KhinsiderClient.NewHttpClient();
         Images = new ImageLoader(_imageHttp, AppPaths.CacheDir);
+        _updateHttp = KhinsiderClient.NewHttpClient();
+        Update = new UpdateService(_updateHttp);
         Manager = new DownloadManager(Client, () => Settings.DownloadDir, Log);
         Downloads = new DownloadService(Manager, Settings, Catalog, Toasts, OpenJobFolder, Log);
         Player = new PlayerService(Client, Settings, Library, Toasts, Log);
@@ -68,6 +72,7 @@ public sealed class AppServices : IDisposable
     public ToastService Toasts { get; }
     public PlatformShell Shell { get; }
     public ImageLoader Images { get; }
+    public IUpdateService Update { get; }
     public DownloadManager Manager { get; }
     public DownloadService Downloads { get; }
     public PlayerService Player { get; }
@@ -127,6 +132,7 @@ public sealed class AppServices : IDisposable
 #endif
         Images.Dispose();
         _imageHttp.Dispose();
+        _updateHttp.Dispose();
         _logs.Dispose();
     }
 }

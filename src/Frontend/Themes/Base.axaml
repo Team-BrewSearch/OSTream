@@ -287,25 +287,123 @@
   <ControlTheme x:Key="{x:Type ToggleSwitch}" TargetType="ToggleSwitch">
     <Setter Property="Width" Value="36" />
     <Setter Property="Height" Value="20" />
+    <Setter Property="Foreground" Value="{DynamicResource Text3}" />
+    <Setter Property="KnobTransitions">
+      <Transitions>
+        <DoubleTransition Easing="0,0,0,1" Property="Canvas.Left" Duration="0:0:0.18" />
+      </Transitions>
+    </Setter>
     <Setter Property="Template">
       <ControlTemplate>
-        <Panel Width="36" Height="20">
-          <Border Name="Track" Width="36" Height="20" CornerRadius="10" Background="{TemplateBinding Background}" />
-          <Canvas Name="PART_MovingKnobs" Width="36" Height="20">
-            <Border Name="Knob" Width="12" Height="12" CornerRadius="6" Background="{TemplateBinding Foreground}" Margin="2" VerticalAlignment="Center" />
-          </Canvas>
-          <ContentPresenter Name="PART_OffContentPresenter" />
-          <ContentPresenter Name="PART_OnContentPresenter" />
-          <Panel Name="PART_SwitchKnob" Width="12" Height="12" Background="Transparent" Margin="2" VerticalAlignment="Center" />
-        </Panel>
+        <Grid Background="{TemplateBinding Background}" RowDefinitions="Auto,*">
+          <ContentPresenter x:Name="PART_ContentPresenter" Grid.Row="0" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Top" />
+          <Grid Grid.Row="1" MinWidth="0" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="0" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="0" />
+            </Grid.RowDefinitions>
+            <Grid x:Name="SwitchAreaGrid" Grid.RowSpan="3" Background="Transparent" Margin="0,5" TemplatedControl.IsTemplateFocusTarget="True" />
+            <Border x:Name="OuterBorder" Grid.Row="1" Height="20" Width="36" CornerRadius="10" Background="Transparent" BorderBrush="{DynamicResource Border1}" BorderThickness="1" />
+            <Border x:Name="SwitchKnobBounds" Grid.Row="1" Height="20" Width="36" CornerRadius="10" Background="{DynamicResource Accent}" BorderBrush="{DynamicResource Accent}" BorderThickness="0" />
+            <Canvas x:Name="PART_SwitchKnob" Grid.Row="1" HorizontalAlignment="Left" Width="16" Height="20">
+              <Panel x:Name="PART_MovingKnobs" Width="20" Height="20">
+                <Border x:Name="SwitchKnobOff" Width="12" Height="12" CornerRadius="6" Background="{DynamicResource Text3}" />
+                <Border x:Name="SwitchKnobOn" Width="12" Height="12" CornerRadius="6" Background="{DynamicResource OnAccent}" />
+              </Panel>
+            </Canvas>
+          </Grid>
+        </Grid>
       </ControlTemplate>
     </Setter>
-    <Style Selector="^:checked /template/ Border#Track">
-      <Setter Property="Background" Value="{DynamicResource Accent}" />
+    <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="RecognizesAccessKey" Value="True" />
     </Style>
-    <Style Selector="^:checked /template/ Border#Knob">
+    <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter:empty">
+      <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="^:pointerover /template/ Border#OuterBorder">
+      <Setter Property="BorderBrush" Value="{DynamicResource Border2}" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="^:pointerover /template/ Border#SwitchKnobBounds">
+      <Setter Property="Background" Value="{DynamicResource Accent2}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent2}" />
+    </Style>
+    <Style Selector="^:pointerover /template/ Border#SwitchKnobOff">
+      <Setter Property="Background" Value="{DynamicResource Border2}" />
+    </Style>
+    <Style Selector="^:pointerover /template/ Border#SwitchKnobOn">
       <Setter Property="Background" Value="{DynamicResource OnAccent}" />
-      <Setter Property="RenderTransform" Value="translateX(18px)" />
+    </Style>
+    <Style Selector="^:pointerover /template/ Grid#SwitchAreaGrid">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#OuterBorder">
+      <Setter Property="BorderBrush" Value="{DynamicResource Border2}" />
+      <Setter Property="Background" Value="{DynamicResource Bg2}" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#SwitchKnobBounds">
+      <Setter Property="Background" Value="{DynamicResource Accent2}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent2}" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#SwitchKnobOff">
+      <Setter Property="Background" Value="{DynamicResource Border2}" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#SwitchKnobOn">
+      <Setter Property="Background" Value="{DynamicResource OnAccent}" />
+    </Style>
+    <Style Selector="^:pressed /template/ Grid#SwitchAreaGrid">
+      <Setter Property="Background" Value="{DynamicResource Bg2}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Foreground" Value="{DynamicResource Text3}" />
+    </Style>
+    <Style Selector="^:disabled /template/ Border#OuterBorder">
+      <Setter Property="BorderBrush" Value="{DynamicResource Text3}" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="^:disabled /template/ Border#SwitchKnobBounds">
+      <Setter Property="Background" Value="{DynamicResource Text3}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Text3}" />
+    </Style>
+    <Style Selector="^:disabled /template/ Border#SwitchKnobOff">
+      <Setter Property="Background" Value="{DynamicResource Text3}" />
+    </Style>
+    <Style Selector="^:disabled /template/ Border#SwitchKnobOn">
+      <Setter Property="Background" Value="{DynamicResource OnAccent}" />
+    </Style>
+    <Style Selector="^:checked /template/ Border#OuterBorder">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
+    </Style>
+    <Style Selector="^:checked /template/ Border#SwitchKnobOff">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
+    </Style>
+    <Style Selector="^:checked /template/ Border#SwitchKnobBounds">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
+    </Style>
+    <Style Selector="^:checked /template/ Border#SwitchKnobOn">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
+    </Style>
+    <Style Selector="^:unchecked /template/ Border#OuterBorder">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
+    </Style>
+    <Style Selector="^:unchecked /template/ Border#SwitchKnobOff">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
+    </Style>
+    <Style Selector="^:unchecked /template/ Border#SwitchKnobBounds">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
+    </Style>
+    <Style Selector="^:unchecked /template/ Border#SwitchKnobOn">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

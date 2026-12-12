@@ -45,6 +45,7 @@
     </Style>
     <Style Selector="Button.upnext-item.current TextBlock.t">
       <Setter Property="Foreground" Value="{DynamicResource Accent2}" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
     </Style>
     <Style Selector="Button.upnext-item Button.rm">
       <Setter Property="Width" Value="24" />
@@ -52,6 +53,7 @@
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="Foreground" Value="{DynamicResource Text3}" />
       <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
     </Style>
     <Style Selector="Button.upnext-item:pointerover Button.rm, Button.upnext-item Button.rm:focus-visible">
       <Setter Property="Opacity" Value="1" />
@@ -64,6 +66,7 @@
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="Medium" />
       <Setter Property="Foreground" Value="{DynamicResource Text3}" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
     </Style>
     <Style Selector="Button.upnext-clear:pointerover">
       <Setter Property="Foreground" Value="{DynamicResource Text}" />
@@ -119,7 +122,7 @@
                 <TextBlock Grid.Column="1" Classes="mono" Text="{Binding OverallText}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource Accent2}" />
               </Grid>
               <c:ProgressFill Height="4" Value="{Binding OverallPercent, Converter={x:Static c:Converters.Percent}}"
-                              Track="{DynamicResource Bg3}" Fill="{DynamicResource AccentGradient}" FillShadow="{DynamicResource Glow8}" />
+                              Track="{DynamicResource Bg3}" Fill="{DynamicResource Accent}" />
               <UniformGrid Rows="1" ColumnSpacing="6" Margin="0,12,0,0">
                 <Button Classes="btn ghost sm" HorizontalAlignment="Stretch" Content="Clear finished" IsEnabled="{Binding CanClearFinished}" Command="{Binding ClearFinishedCommand}" />
                 <Button Classes="btn ghost sm" HorizontalAlignment="Stretch" Content="View all" Command="{Binding ViewAllCommand}" />
@@ -151,7 +154,6 @@
               <TextBlock Text="Play an album or track and what comes next shows up here." />
             </StackPanel>
             <StackPanel IsVisible="{Binding HasNowPlaying}">
-              <TextBlock Classes="label" Text="NOW PLAYING" Margin="4,4,4,8" />
               <ContentControl Content="{Binding NowPlaying}" />
               <Grid ColumnDefinitions="*,Auto" Margin="4,4,4,8">
                 <TextBlock Classes="label" Text="{Binding NextLabel}" VerticalAlignment="Center" />

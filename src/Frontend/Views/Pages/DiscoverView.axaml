@@ -8,6 +8,7 @@
   <UserControl.Styles>
     <Style Selector="Run.q">
       <Setter Property="Foreground" Value="{DynamicResource Accent2}" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
     </Style>
   </UserControl.Styles>
   <StackPanel c:Entrance.Kind="fade-up">

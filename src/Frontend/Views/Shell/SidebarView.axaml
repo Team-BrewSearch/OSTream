@@ -18,6 +18,7 @@
     </Style>
     <Style Selector="Button.nav-item c|Icon.nav-icon">
       <Setter Property="Foreground" Value="{DynamicResource Text3}" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
     </Style>
     <Style Selector="Button.nav-item:pointerover">
       <Setter Property="Background" Value="{DynamicResource Bg2}" />
@@ -27,7 +28,7 @@
       <Setter Property="Foreground" Value="{DynamicResource Text2}" />
     </Style>
     <Style Selector="Button.nav-item.active">
-      <Setter Property="Background" Value="{DynamicResource NavActiveGradient}" />
+      <Setter Property="Background" Value="{DynamicResource Bg2}" />
       <Setter Property="Foreground" Value="{DynamicResource Text}" />
     </Style>
     <Style Selector="Button.nav-item.active c|Icon.nav-icon">
@@ -38,7 +39,6 @@
       <Setter Property="Width" Value="3" />
       <Setter Property="CornerRadius" Value="0,3,3,0" />
       <Setter Property="Background" Value="{DynamicResource Accent}" />
-      <Setter Property="BoxShadow" Value="{DynamicResource Glow8}" />
       <Setter Property="HorizontalAlignment" Value="Left" />
       <Setter Property="Margin" Value="-22,1,0,1" />
     </Style>
@@ -61,9 +61,11 @@
     </Style>
     <Style Selector="Border.badge.live">
       <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
     </Style>
     <Style Selector="Border.badge.live > TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource Accent2}" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
     </Style>
     <Style Selector="StackPanel.nav-group">
       <Setter Property="Margin" Value="0,0,0,18" />
@@ -85,7 +87,7 @@
     <Style Selector=":is(Control).mobile Button.nav-item">
       <Setter Property="Width" Value="40" />
     </Style>
-    <Style Selector=":is(Control).compact TextBlock.nav-text, :is(Control).compact TextBlock.nav-label, :is(Control).compact Panel.sidebar-queue">
+    <Style Selector=":is(Control).compact TextBlock.nav-text, :is(Control).compact Panel.sidebar-queue">
       <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector=":is(Control).compact Border.nav-indicator">
@@ -124,18 +126,15 @@
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <DockPanel Name="Column" LastChildFill="False">
         <StackPanel DockPanel.Dock="Top" Classes="nav-group">
-          <TextBlock Classes="label nav-label" Text="LIBRARY" Margin="10,0,10,8" />
           <ItemsControl ItemsSource="{Binding Library}" />
         </StackPanel>
         <StackPanel DockPanel.Dock="Top" Classes="nav-group">
-          <TextBlock Classes="label nav-label" Text="COLLECTION" Margin="10,0,10,8" />
           <ItemsControl ItemsSource="{Binding Collection}" />
         </StackPanel>
         <Panel DockPanel.Dock="Bottom" Classes="sidebar-queue">
           <Border IsVisible="{Binding HasQueue}" c:Entrance.Kind="fade-up"
                   BorderBrush="{DynamicResource Border1}" BorderThickness="0,1,0,0" Padding="10,14,10,4">
             <StackPanel>
-              <TextBlock Classes="label" Text="ACTIVE QUEUE" Margin="0,0,0,12" />
               <ItemsControl ItemsSource="{Binding QueueRows}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:QueueRow">
@@ -147,7 +146,7 @@
                                    Classes.pending="{Binding Pending}" />
                       </Grid>
                       <c:ProgressFill Height="3" Margin="0,0,0,12" Value="{Binding Percent, Converter={x:Static c:Converters.Percent}}"
-                                      Track="{DynamicResource Bg3}" Fill="{DynamicResource AccentGradient}" FillShadow="{DynamicResource Glow8}"
+                                      Track="{DynamicResource Bg3}" Fill="{DynamicResource Accent}"
                                       IsVisible="{Binding !Pending}" />
                     </StackPanel>
                   </DataTemplate>
@@ -156,6 +155,7 @@
                   <Style Selector="TextBlock.pending">
                     <Setter Property="Foreground" Value="{DynamicResource Text3}" />
                     <Setter Property="FontSize" Value="11" />
+                    <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
                   </Style>
                 </ItemsControl.Styles>
               </ItemsControl>

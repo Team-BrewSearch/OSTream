@@ -136,9 +136,6 @@
     <Style Selector="Button.lb-thumb:pointerover, Button.lb-thumb.current">
       <Setter Property="Opacity" Value="1" />
     </Style>
-    <Style Selector="Button.lb-thumb.current /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="BoxShadow" Value="0 0 0 2 #a78bfa" />
-    </Style>
   </UserControl.Styles>
   <Panel>
     <Canvas Name="MenuLayer">
@@ -243,7 +240,7 @@
         </ScrollViewer>
         <Panel Name="LightboxStage" Margin="64,0,64,24" Background="Transparent">
           <c:Spinner Name="LightboxSpinner" Size="22" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          <Border Name="LightboxFrame" CornerRadius="8" ClipToBounds="True" BoxShadow="0 20 60 0 #99000000"
+          <Border Name="LightboxFrame" CornerRadius="8" ClipToBounds="True"
                   HorizontalAlignment="Center" VerticalAlignment="Center">
             <Image Name="LightboxImage" Stretch="Uniform" />
           </Border>

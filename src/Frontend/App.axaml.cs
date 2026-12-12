@@ -7,15 +7,14 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using Microsoft.Extensions.Logging;
 using OSTream.Core.Models;
+using OSTream.Core.Updates;
 using OSTream.Frontend.Controls;
 using OSTream.Frontend.Themes;
 using OSTream.Frontend.ViewModels;
 using OSTream.Views;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 namespace OSTream.Frontend;
@@ -50,13 +49,31 @@ public partial class App : Application
             MainWindow window = new() { DataContext = main };
             services.Shell.Top = window;
             desktop.MainWindow = window;
-            ActualThemeVariantChanged += (_, _) => FreezeTransitions(window);
             Program.Instance?.Listen(() => Dispatcher.UIThread.Post(services.Shell.Raise));
             desktop.Exit += (_, _) => services.Dispose();
             AppDomain.CurrentDomain.ProcessExit += (_, _) => services.Dispose();
             main.Start();
+            if (services.Settings.Value.AutoUpdate)
+            {
+                _ = CheckForUpdateAsync(services);
+            }
         }
         base.OnFrameworkInitializationCompleted();
+    }
+    private static async Task CheckForUpdateAsync(AppServices services)
+    {
+        try
+        {
+            UpdateRelease? update = await services.Update.FindUpdateAsync();
+            if (update is not null)
+            {
+                await services.Update.InstallAsync(update);
+            }
+        }
+        catch (Exception ex)
+        {
+            services.Toasts.Error(ex, "Update check failed");
+        }
     }
     private static void LogUnhandledExceptions(ILogger log)
     {
@@ -67,18 +84,6 @@ public partial class App : Application
             e.SetObserved();
         };
         Dispatcher.UIThread.UnhandledException += (_, e) => log.LogCritical(e.Exception, "Unhandled UI exception");
-    }
-    private static void FreezeTransitions(TopLevel top)
-    {
-        List<IDisposable> frozen = [];
-        foreach (Animatable visual in top.GetVisualDescendants().OfType<Animatable>())
-        {
-            if (visual.Transitions is { Count: > 0 } && visual.SetValue(Animatable.TransitionsProperty, null, BindingPriority.Animation) is { } undo)
-            {
-                frozen.Add(undo);
-            }
-        }
-        top.RequestAnimationFrame(_ => top.RequestAnimationFrame(_ => frozen.ForEach(undo => undo.Dispose())));
     }
     private void ApplyTheme(ThemeChoice theme)
     {
