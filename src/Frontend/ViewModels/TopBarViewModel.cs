@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using OSTream.Core;
 using OSTream.Core.ListenBrainz;
 using OSTream.Core.Models;
+using OSTream.Core.Updates;
 using OSTream.Frontend;
 using OSTream.Frontend.Navigation;
 using OSTream.Frontend.ViewModels;
@@ -48,7 +49,10 @@ public sealed partial class TopBarViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(ListenBrainzAccount))]
     public partial string ListenBrainzUser { get; private set; } = "";
     [ObservableProperty] public partial bool ListenBrainzBusy { get; set; }
+    [ObservableProperty]
+    public partial bool AutoUpdate { get; set; }
     public bool HasValue => SearchText.Length > 0;
+    public string CurrentVersion => AppVersion.Current;
     public string ListenBrainzAccount => ListenBrainzUser.Length > 0 ? ListenBrainzUser : "ListenBrainz";
     public string ListenBrainzState => ListenBrainzEnabled ? "Scrobbling" : "Paused";
     public bool IsSystemTheme => Theme == ThemeChoice.System;
@@ -88,6 +92,13 @@ public sealed partial class TopBarViewModel : ViewModelBase
             _app.ListenBrainz.SetEnabled(value);
         }
     }
+    partial void OnAutoUpdateChanged(bool value)
+    {
+        if (value != _app.Settings.Value.AutoUpdate)
+        {
+            _app.Settings.Update(s => s with { AutoUpdate = value });
+        }
+    }
 
     private void RefreshSettings()
     {
@@ -97,6 +108,7 @@ public sealed partial class TopBarViewModel : ViewModelBase
         ListenBrainzConnected = _app.ListenBrainz.IsConnected;
         ListenBrainzEnabled = _app.Settings.Value.ListenBrainzEnabled;
         ListenBrainzUser = _app.Settings.Value.ListenBrainzUser;
+        AutoUpdate = _app.Settings.Value.AutoUpdate;
     }
     public void Sync(Route route, bool focused)
     {
@@ -253,6 +265,41 @@ public sealed partial class TopBarViewModel : ViewModelBase
         }
         _app.ListenBrainz.Disconnect();
         _app.Toasts.Toast("Disconnected from ListenBrainz", ToastKind.Info);
+    }
+    [RelayCommand]
+    private async Task CheckForUpdates()
+    {
+        try
+        {
+            ReleaseInfo? latest = await _app.Update.FetchLatestAsync();
+            if (latest is null)
+            {
+                _app.Toasts.Toast("Could not check for updates");
+                return;
+            }
+            if (!ReleaseVersion.IsNewer(AppVersion.Current, latest.Version))
+            {
+                _app.Toasts.Toast($"OSTream {AppVersion.Current} is up to date");
+                return;
+            }
+            ReleaseAsset? asset = ReleaseAssetFor.Match(latest);
+            if (asset is null)
+            {
+                _app.Toasts.Toast("No update is available for this platform");
+                return;
+            }
+            UpdateRelease update = new(latest.Version, asset);
+            bool install = await _app.Dialogs.ConfirmAsync("Update available", $"OSTream {update.Version} is available. Install it now?", "Install");
+            if (!install)
+            {
+                return;
+            }
+            await _app.Update.InstallAsync(update);
+        }
+        catch (Exception ex)
+        {
+            _app.Toasts.Error(ex, "Could not check for updates");
+        }
     }
     [RelayCommand]
     private void OpenListenBrainz()

@@ -70,22 +70,6 @@
   <Panel Name="Root">
     <Panel IsHitTestVisible="False">
       <Border Background="{DynamicResource Bg0}" />
-      <Border>
-        <Border.Background>
-          <RadialGradientBrush Center="85%,-20%" GradientOrigin="85%,-20%" RadiusX="900" RadiusY="500">
-            <GradientStop Offset="0" Color="{DynamicResource AccentSofterColor}" />
-            <GradientStop Offset="0.6" Color="Transparent" />
-          </RadialGradientBrush>
-        </Border.Background>
-      </Border>
-      <Border>
-        <Border.Background>
-          <RadialGradientBrush Center="-10%,110%" GradientOrigin="-10%,110%" RadiusX="700" RadiusY="400">
-            <GradientStop Offset="0" Color="{DynamicResource BackdropGlow2Color}" />
-            <GradientStop Offset="0.6" Color="Transparent" />
-          </RadialGradientBrush>
-        </Border.Background>
-      </Border>
     </Panel>
     <Grid RowDefinitions="64,*,76" c:Backdrop.IsSource="True">
       <Grid Name="Main" Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ClipToBounds="True" c:Backdrop.IsSource="True">

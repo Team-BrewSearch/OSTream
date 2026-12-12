@@ -17,7 +17,7 @@ public sealed class SingleInstance : IDisposable
         _lock = fileLock;
         _pipe = pipe;
     }
-    public static bool TryAcquire(string dataDir, out SingleInstance? instance)
+    public static bool TryAcquire(string dataDir, out SingleInstance? instance, TimeSpan lockTimeout = default)
     {
         instance = null;
         string pipe = "ostream-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(dataDir))))[..16].ToLowerInvariant();
@@ -29,20 +29,28 @@ public sealed class SingleInstance : IDisposable
         {
             return true;
         }
-        try
+        DateTime deadline = lockTimeout > TimeSpan.Zero ? DateTime.UtcNow + lockTimeout : DateTime.UtcNow;
+        while (true)
         {
-            instance = new SingleInstance(new FileStream(Path.Combine(dataDir, ".instance.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite,
-                FileShare.None, 1, FileOptions.DeleteOnClose), pipe);
-            return true;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return true;
-        }
-        catch (IOException)
-        {
-            Signal(pipe);
-            return false;
+            try
+            {
+                instance = new SingleInstance(new FileStream(Path.Combine(dataDir, ".instance.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite,
+                    FileShare.None, 1, FileOptions.DeleteOnClose), pipe);
+                return true;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return true;
+            }
+            catch (IOException)
+            {
+                if (DateTime.UtcNow >= deadline)
+                {
+                    Signal(pipe);
+                    return false;
+                }
+                Thread.Sleep(50);
+            }
         }
     }
     private static void Signal(string pipe)

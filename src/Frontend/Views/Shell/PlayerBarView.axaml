@@ -70,6 +70,7 @@
           <c:BrushFadeTransition Property="Background" Duration="0:0:0.12" Easing="0.4,0.2,0.2,1" />
           <c:BrushFadeTransition Property="Foreground" Duration="0:0:0.12" Easing="0.4,0.2,0.2,1" />
           <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="0.4,0.2,0.2,1" />
+          <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
         </Transitions>
       </Setter>
     </Style>
@@ -98,16 +99,10 @@
       <Setter Property="Background" Value="{DynamicResource Accent}" />
       <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
     </Style>
-    <Style Selector="StackPanel#Controls > Button.play /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="BoxShadow" Value="{DynamicResource Glow20}" />
-    </Style>
     <Style Selector="StackPanel#Controls > Button.play:pointerover:not(:disabled)">
       <Setter Property="Background" Value="{DynamicResource Accent2}" />
       <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
       <Setter Property="RenderTransform" Value="scale(1.04)" />
-    </Style>
-    <Style Selector="StackPanel#Controls > Button.play:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="BoxShadow" Value="{DynamicResource Glow28}" />
     </Style>
     <Style Selector="StackPanel#Controls > Button.play c|Spinner">
       <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
@@ -116,9 +111,7 @@
       <Setter Property="Height" Value="16" />
       <Setter Property="TrackBrush" Value="{DynamicResource Bg3}" />
       <Setter Property="BufferedBrush" Value="{DynamicResource Border2}" />
-      <Setter Property="FillBrush" Value="{DynamicResource AccentGradient}" />
-      <Setter Property="FillShadow" Value="{DynamicResource Glow12}" />
-      <Setter Property="ThumbShadow" Value="{DynamicResource SliderThumbShadow}" />
+      <Setter Property="FillBrush" Value="{DynamicResource Accent}" />
       <Setter Property="TipBackground" Value="{DynamicResource Popover}" />
       <Setter Property="TipForeground" Value="{DynamicResource Text}" />
       <Setter Property="TipShadow" Value="{DynamicResource ShadowPop}" />
@@ -143,6 +136,7 @@
       <Setter Property="Height" Value="28" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="Foreground" Value="{DynamicResource Text3}" />
+      <Setter Property="Transitions" Value="{StaticResource FastTransitions}" />
     </Style>
     <Style Selector="Button#Mute:pointerover">
       <Setter Property="Foreground" Value="{DynamicResource Text}" />
@@ -279,7 +273,7 @@
       <Button Name="Queue" Classes.on="{Binding IsQueueOn}" Command="{Binding ToggleQueueCommand}" VerticalAlignment="Center" ToolTip.Tip="Toggle queue (Q)">
         <StackPanel Orientation="Horizontal" Spacing="7">
           <c:Icon Kind="Queue" Size="14" />
-          <TextBlock Name="QueueLabel" Text="Queue ·" VerticalAlignment="Center" />
+          <TextBlock Name="QueueLabel" Text="Queue" VerticalAlignment="Center" />
           <TextBlock Text="{Binding QueueCount}" VerticalAlignment="Center" />
         </StackPanel>
       </Button>

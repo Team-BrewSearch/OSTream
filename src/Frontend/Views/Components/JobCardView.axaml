@@ -67,8 +67,7 @@
     </Style>
     <Style Selector="c|ProgressFill#Bar">
       <Setter Property="Track" Value="{DynamicResource Bg3}" />
-      <Setter Property="Fill" Value="{DynamicResource AccentGradient}" />
-      <Setter Property="FillShadow" Value="{DynamicResource Glow8}" />
+      <Setter Property="Fill" Value="{DynamicResource Accent}" />
     </Style>
     <Style Selector="Border.queued c|ProgressFill#Bar, Border.canceled c|ProgressFill#Bar">
       <Setter Property="Fill" Value="{DynamicResource Border2}" />
@@ -76,7 +75,6 @@
     </Style>
     <Style Selector="Border.done c|ProgressFill#Bar">
       <Setter Property="Fill" Value="{DynamicResource Green}" />
-      <Setter Property="FillShadow" Value="{DynamicResource GlowGreen}" />
     </Style>
     <Style Selector="Border.partial c|ProgressFill#Bar">
       <Setter Property="Fill" Value="{DynamicResource Amber}" />
@@ -103,9 +101,6 @@
       <Setter Property="Foreground" Value="{DynamicResource Amber}" />
     </Style>
     <Style Selector="Grid.q-track c|Icon">
-      <Setter Property="Foreground" Value="{DynamicResource Text3}" />
-    </Style>
-    <Style Selector="Grid.q-track TextBlock.dot">
       <Setter Property="Foreground" Value="{DynamicResource Text3}" />
     </Style>
     <Style Selector="Grid.q-track.done c|Icon">
@@ -172,7 +167,6 @@
                     <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
                       <c:Icon Kind="{Binding Icon}" Size="11" IsVisible="{Binding HasIcon}" />
                       <c:Spinner Size="11" IsVisible="{Binding Busy}" Animate="{Binding Busy}" />
-                      <TextBlock Classes="dot" Text="•" FontSize="12" IsVisible="{Binding IsQueued}" />
                     </Panel>
                     <TextBlock Grid.Column="1" Classes="nm ellipsis" FontSize="12" Margin="10,0" ToolTip.Tip="{Binding Name}"><Run Text="{Binding Name}" /><Run
                       Text="{Binding Error, StringFormat='  {0}', TargetNullValue=''}" Foreground="{DynamicResource Red}" FontSize="11" /></TextBlock>

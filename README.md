@@ -71,6 +71,8 @@ cd src
 ./publish.sh
 ```
 
+The script asks which systems to publish (enter numbers, e.g. `1 3`, or leave blank/0 for all). Each selected system's binaries are then compressed, with max compression, into its own `.7z` archive named after that system's folder (e.g. `src/publish/win-x64.7z`); the original per-system folders are removed.
+
 ## Data
 
 Settings, the library, and logs live in the `OSTream` folder under the user's application data directory (`~/.config/OSTream` on Linux, `%APPDATA%\OSTream` on Windows). Set `KHI_CONFIG_DIR` to use another folder. Logs are in its `logs` folder; `ostream.1.log` is the previous session.

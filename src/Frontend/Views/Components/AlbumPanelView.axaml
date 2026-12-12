@@ -28,7 +28,6 @@
     <StackPanel IsVisible="{Binding Inline}">
       <Border Classes="divider" Margin="0,0,0,26" />
       <Grid ColumnDefinitions="*,Auto" Margin="0,-12,0,14" IsVisible="{Binding !IsError}">
-        <TextBlock Classes="eyebrow" Text="SELECTED ALBUM" VerticalAlignment="Center" />
         <Button Grid.Column="1" Classes="text-link" Command="{Binding TopCommand}">
           <c:IconText Kind="Up" IconSize="12" Text="Back to results" />
         </Button>
@@ -133,7 +132,7 @@
       </Grid>
       <ContentControl Content="{Binding Tracks}" />
       <StackPanel Margin="0,36,0,0" IsVisible="{Binding HasRelated}">
-        <TextBlock Text="People who viewed this also viewed" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Text2}" Margin="0,0,0,14" />
+        <TextBlock Text="People who viewed this" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Text2}" Margin="0,0,0,14" />
         <comp:AlbumGrid Classes="compact" ItemsSource="{Binding Related}" Margin="0,0,0,20" />
       </StackPanel>
     </StackPanel>

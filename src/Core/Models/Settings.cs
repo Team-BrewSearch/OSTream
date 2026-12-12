@@ -22,6 +22,7 @@ public sealed record SettingsData
     public RailTab RailTab { get; init; } = RailTab.Downloads;
     public string DownloadDir { get; init; } = "";
     public bool ListenBrainzEnabled { get; init; } = true;
+    public bool AutoUpdate { get; init; } = true;
     public string ListenBrainzToken { get; init; } = "";
     public string ListenBrainzUser { get; init; } = "";
     public WindowBounds? Window { get; init; }
